@@ -64,10 +64,21 @@ cd ../../../
 #   outside of numcodecs.js, it is worth exploring which of these options
 #   best suit your needs.
 #
+# - DYNAMIC_EXECUTION=0 stops embind from crafting its invoker functions with
+#   `new Function(argNames..., body)`. Without it the generated glue needs
+#   `unsafe-eval` in the host page's Content-Security-Policy, which rules the
+#   codec out for MV3 browser extensions and for any site running a strict
+#   CSP. Note that `wasm-unsafe-eval` is NOT sufficient — that keyword only
+#   permits WebAssembly compilation, not string-to-JS evaluation.
+#
+# - closure is disabled because embind combined with DYNAMIC_EXECUTION=0 is
+#   not written closure-safe upstream: emscripten-core/emscripten#15734.
+#
 (
   emcc blosc_codec.cpp \
     ${OPTIMIZE} \
-    --closure 1 \
+    --closure 0 \
+    -s DYNAMIC_EXECUTION=0 \
     --bind \
     -s ALLOW_MEMORY_GROWTH=1 \
     -s MODULARIZE=1 \

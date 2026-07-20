@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!--
+  Reason: reproduces the platform's production CSP exactly (the CloudFront
+  response-headers policy in find-nuclei-deployment/modules/webapp/main.tf).
+  `vite preview`, localhost and GitHub Pages all serve NO CSP header, which is
+  precisely why this bug survived every local check and only ever appeared on
+  the deployed platform. A <meta> CSP is enforced by the browser the same way
+  the header is, so this page is a faithful repro with no deploy needed.
+
+  'wasm-unsafe-eval' permits WebAssembly compilation but NOT string-to-JS
+  evaluation. embind built with DYNAMIC_EXECUTION=1 crafts its invoker
+  functions via `new Function(argNames..., body)` and therefore dies here.
+-->
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval';">
+<title>numcodecs CSP check</title>
+<style>
+  body { font: 14px/1.6 ui-monospace, monospace; padding: 2rem; max-width: 80ch; }
+  .ok { color: #0a7; } .fail { color: #d33; }
+  h2 { margin: 1.4rem 0 .3rem; }
+  pre { background: #f4f4f5; padding: .6rem; overflow-x: auto; white-space: pre-wrap; font-size: 12px; }
+  #verdict { font-size: 18px; font-weight: bold; margin-top: 1.5rem; }
+</style>
+</head>
+<body>
+<h1>numcodecs under strict CSP</h1>
+<p>Policy: <code>script-src 'self' 'wasm-unsafe-eval'</code> — note the absence of <code>'unsafe-eval'</code>.</p>
+<div id="out"></div>
+<div id="verdict"></div>
+
+<script type="module" src="./csp-test.js"></script>
+</body>
+</html>

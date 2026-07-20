@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!--
+  Reason: isolates the embind fix from the numcodecs wrapper. This loads the
+  raw emcc glue directly (MODULARIZE + EXPORT_ES6 makes blosc_codec.js a
+  standalone ES module), so it proves the DYNAMIC_EXECUTION=0 rebuild works
+  without waiting on `npm run build` or on the zstd/lz4 rebuilds.
+
+  The CSP below mirrors the platform's production policy. Instantiating the
+  module is itself the assertion: embind registers its bindings during
+  startup, and with DYNAMIC_EXECUTION=1 that registration is what threw
+  `EvalError` on the deployed platform.
+-->
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval';">
+<title>blosc glue — CSP check</title>
+<style>
+  body { font: 14px/1.7 ui-monospace, monospace; padding: 2rem; max-width: 80ch; }
+  .ok { color: #0a7; } .fail { color: #d33; }
+  pre { background: #f4f4f5; padding: .6rem; white-space: pre-wrap; font-size: 12px; }
+  #verdict { font-size: 18px; font-weight: bold; margin-top: 1.5rem; }
+</style>
+</head>
+<body>
+<h1>blosc emcc glue under strict CSP</h1>
+<p>Policy: <code>script-src 'self' 'wasm-unsafe-eval'</code> — no <code>'unsafe-eval'</code>.</p>
+<div id="out"></div>
+<div id="verdict"></div>
+
+<script type="module" src="./csp-test-glue.js"></script>
+</body>
+</html>
